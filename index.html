@@ -39,6 +39,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 #toast{position:absolute;top:calc(env(safe-area-inset-top) + 60px);left:50%;transform:translateX(-50%);background:#0a0e15e0;padding:8px 16px;border-radius:20px;font-weight:700;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #rpl{position:absolute;display:none;top:calc(env(safe-area-inset-top) + 58px);right:calc(env(safe-area-inset-right) + 12px);background:#d7141f;color:#fff;font-weight:900;padding:6px 12px;border-radius:8px;pointer-events:none}#rpl small{font-weight:500;opacity:.85;margin-inline-start:6px}#rpl::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-inline-end:7px;animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
 #game.rot #rpl{top:58px;right:84px}
+#card{position:absolute;display:none;align-items:center;gap:10px;top:calc(env(safe-area-inset-top) + 100px);left:50%;transform:translateX(-50%);background:#0a0e15e8;padding:8px 16px 8px 12px;border-radius:12px;pointer-events:none;white-space:nowrap;animation:cin .3s}#card b{width:22px;height:30px;border-radius:3px;transform:rotate(-12deg);box-shadow:0 2px 6px #0008}#card.y b{background:#ffd400}#card.r b{background:#e0121c}#card.r2 b{background:linear-gradient(135deg,#ffd400 50%,#e0121c 50%)}#card strong{display:block;font-size:17px}#card span{font-size:13px;opacity:.85}@keyframes cin{from{transform:translateX(-50%) scale(1.6);opacity:0}}
 #ban{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;text-align:center}
 #ban b{display:block;font-size:min(26vw,130px);font-weight:900;color:var(--acc);line-height:1;-webkit-text-stroke:3px #111;text-shadow:0 8px 0 #111;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 #ban span{display:inline-block;margin-top:14px;background:#111;padding:6px 16px;border-radius:8px;font-weight:700;font-size:18px}
@@ -109,6 +110,7 @@ h3{margin:22px 0 8px;font-size:17px}
  <button class="b" id="bL" data-b="lob">הגבהה</button>
  <button class="b" id="bR" data-b="sprint">ספרינט</button>
  <div id="toast"></div>
+ <div id="card"></div>
  <div id="rpl">שידור חוזר <small>הקש לדילוג</small></div>
  <div id="ban"><div><img id="banI" alt=""><b>גול!</b><span id="banT"></span></div></div>
  <div id="ov"></div>
@@ -222,7 +224,7 @@ function newGame(a,b,di,mins){
  const tm=[TEAMS[a],TEAMS[b]];
  G={tm,ids:[a,b,di,mins],k:kits(tm[0],tm[1]),P:[],b:{x:L/2,y:MY,z:0,vx:0,vy:0,vz:0,owner:null,last:0,shot:null,spin:0,hands:false},
   score:[0,0],clock:0,halfLen:mins*30,half:1,state:'play',st:0,after:0,prev:'',ctrl:null,recv:null,recvT:0,setPiece:false,setKind:'',
-  pressT:0,charging:false,pow:0,ja:0,jm:0,rank:[[],[]],stats:{sh:[0,0],ot:[0,0],po:[0,0],fo:[0,0]},rec:[],min:-1};
+  pressT:0,charging:false,pow:0,ja:0,jm:0,rank:[[],[]],stats:{sh:[0,0],ot:[0,0],po:[0,0],fo:[0,0],yc:[0,0],rc:[0,0]},rec:[],min:-1};
  for(let t=0;t<2;t++){
   const T=tm[t];
   FORM.forEach((f,i)=>{
@@ -230,7 +232,7 @@ function newGame(a,b,di,mins){
    const p={t,i,role,fx:f[1],fy:f[2],num:NUMS[i],x:0,y:0,vx:0,vy:0,dx:0,dy:0,face:0,ph:R()*6,
     spd:rr(role==='FW'?3:role==='DF'?-2:0),pas:rr(role==='MF'?5:0),sho:rr(role==='FW'?6:role==='DF'?-10:-2),
     tac:rr(role==='DF'?6:role==='FW'?-10:0),drb:rr(role==='FW'?4:role==='DF'?-6:2),
-    cd:0,tcd:0,stun:0,slide:0,sdx:0,sdy:0,sHit:false,think:0,hold:0,dive:false,
+    cd:0,tcd:0,stun:0,yc:0,slide:0,sdx:0,sdy:0,sHit:false,think:0,hold:0,dive:false,
     skin:SKIN[(R()*SKIN.length)|0],hair:HAIR[(R()*HAIR.length)|0]};
    p.ms=(role==='GK'?5.8:5.3+p.spd*1.7)*(t===1?D.sp:1);
    G.P.push(p);
@@ -287,10 +289,10 @@ function kickoff(team){
    if(p.t!==team){const dx=tx-L/2,dy=ty-MY,d=hyp(dx,dy)||1;if(d<9.6){tx=L/2+dx/d*9.6;ty=MY+dy/d*9.6}}}
   Object.assign(p,{x:tx,y:ty,vx:0,vy:0,dx:0,dy:0,stun:0,slide:0,cd:0,tcd:0,dive:false,hold:0,face:p.t===0?0:Math.PI});
  }
- const dir=team===0?1:-1,tk=G.P.find(p=>p.t===team&&p.i===9),m=G.P.find(p=>p.t===team&&p.i===8);
+ const dir=team===0?1:-1,fk=t=>G.P.find(p=>p.t===t&&p.i===9)||G.P.find(p=>p.t===t&&p.role==='FW')||G.P.find(p=>p.t===t&&p.role!=='GK'),tk=fk(team),m=G.P.find(p=>p.t===team&&p!==tk&&p.role!=='GK'&&p.role!=='DF')||G.P.find(p=>p.t===team&&p!==tk&&p.role!=='GK');
  tk.x=L/2-dir*.7;tk.y=MY;tk.think=1.2;b.owner=tk;m.x=L/2-dir*1.5;m.y=MY-7;
  G.setPiece=true;G.setKind='kickoff';
- G.ctrl=team===0?tk:G.P.find(p=>p.t===0&&p.i===9);
+ G.ctrl=team===0?tk:fk(0);
  cam.x=L/2;cam.y=MY;
  if(team===0)toast('מסור כדי לפתוח');
  whistle(.5);
@@ -327,11 +329,29 @@ function restart(team,kind,x,y){
  if(team===0&&tk.role!=='GK')G.ctrl=tk;
  toast({throw:'חוץ',corner:'קרן',goalkick:'בעיטת שער',free:'עבירה! בעיטה חופשית',pen:'פנדל!'}[kind]);whistle(kind==='pen'||kind==='free'?.45:.22);
 }
-function foul(off,vic){
+function foul(off,vic,sev=0){
  if(G.setPiece||G.state!=='play'||vic.role==='GK')return;
  G.stats.fo[off.t]++;off.stun=.6;
+ // denying an obvious goal-scoring chance: attacker near goal, no other defender nearer the goal
+ const gx=off.t===0?0:L,dv=hyp(gx-vic.x,MY-vic.y);
+ const last=dv<32&&!G.P.some(q=>q.t===off.t&&q!==off&&q.role!=='GK'&&hyp(gx-q.x,MY-q.y)<dv-1);
+ const rr=R();let card=null;
+ if(last&&rr<.55)card='red';
+ else if(rr<[.28,.45,.75][sev])card=sev===2&&R()<.12?'red':'yellow';
  if(inBox(off.t,vic.x,vic.y))restart(vic.t,'pen',off.t===0?11:L-11,MY);
  else restart(vic.t,'free',cl(vic.x,1,L-1),cl(vic.y,1,W-1));
+ if(card)showCard(off,card);
+}
+function showCard(p,card){
+ if(!G||!G.P.includes(p))return;
+ if(card==='yellow'){p.yc++;G.stats.yc[p.t]++;if(p.yc>=2)card='red2'}
+ if(card!=='yellow'){G.stats.rc[p.t]++;
+  G.P.splice(G.P.indexOf(p),1);G.rec=[];if(p.o3&&scene){scene.remove(p.o3.root);P3=P3.filter(o=>o!==p.o3)}
+  if(G.ctrl===p){G.ctrl=null;switchCtl()}if(G.recv===p)G.recv=null}
+ const e=$('#card'),t=TEAMS[G.ids[p.t]];
+ e.className=card==='yellow'?'y':card==='red2'?'r2':'r';
+ e.innerHTML=`<b></b><div><strong>${card==='yellow'?'כרטיס צהוב':card==='red2'?'צהוב שני – אדום!':'כרטיס אדום!'}</strong><span>#${p.num} · ${t.s}${card==='yellow'?'':' · הורחק'}</span></div>`;
+ e.style.display='flex';clearTimeout(showCard.t);showCard.t=setTimeout(()=>e.style.display='none',2400);whistle(card==='yellow'?.3:.6);
 }
 function goal(team){
  const b=G.b;G.score[team]++;if(b.shot)G.stats.ot[b.shot.t]++;
@@ -398,7 +418,7 @@ function win(p,o){
 }
 function tryTk(p,o,pr){
  if(p.tcd>0||G.setPiece||o.role==='GK'&&G.b.hands)return;if(d2(p,o)>1.6)return;
- p.tcd=.65+R()*.4;if(R()<pr*(p.tac/o.drb))win(p,o);else if(R()<.06)foul(p,o);else if(R()<.3)p.stun=.2;
+ p.tcd=.65+R()*.4;if(R()<pr*(p.tac/o.drb))win(p,o);else if(R()<.06)foul(p,o,0);else if(R()<.3)p.stun=.2;
 }
 function icpt(p){
  const b=G.b;let x=b.x,y=b.y,vx=b.vx,vy=b.vy;const sp=p.ms*1.25;
@@ -442,7 +462,7 @@ function userCtl(p,dt){
 function userTackle(p,dir){
  if(p.slide>0||p.stun>0||p.tcd>0)return;const b=G.b,o=b.owner;p.tcd=.6;
  if(o&&b.hands)return;
- if(o&&o.t!==p.t&&!G.setPiece&&d2(p,o)<3.2){if(R()<.5*(p.tac/o.drb)+.1)win(p,o);else if(R()<.12)foul(p,o);else p.stun=.3;return}
+ if(o&&o.t!==p.t&&!G.setPiece&&d2(p,o)<3.2){if(R()<.5*(p.tac/o.drb)+.1)win(p,o);else if(R()<.12)foul(p,o,0);else p.stun=.3;return}
  p.slide=.5;p.sHit=false;p.sdx=dir.x;p.sdy=dir.y;p.vx=dir.x*10;p.vy=dir.y*10;
 }
 function slideHit(p){
@@ -451,7 +471,7 @@ function slideHit(p){
  if(!ballOk&&dO>1.05)return;
  p.sHit=true;
  const behind=o&&(Math.cos(o.face)*(o.x-p.x)+Math.sin(o.face)*(o.y-p.y))>.3;
- if(!(ballOk&&R()<(.5+p.tac*.4)*(behind?.45:1))){if(o&&dO<1.25&&R()<(behind?.85:.4))foul(p,o);return}
+ if(!(ballOk&&R()<(.5+p.tac*.4)*(behind?.45:1))){if(o&&dO<1.25&&R()<(behind?.85:.4))foul(p,o,behind?2:1);return}
  {if(o){o.cd=.7;o.stun=.5}b.owner=null;b.vx=p.sdx*7+(R()-.5)*3;b.vy=p.sdy*7+(R()-.5)*3;b.vz=0;b.last=p.t;b.shot=null;p.cd=.25;sKick(.4)}
 }
 function switchCtl(){
@@ -672,7 +692,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTim
 function statsHtml(){
  const s=G.stats,pt=s.po[0]+s.po[1]||1,p0=Math.round(s.po[0]/pt*100);
  const row=(a,l,c)=>`<div class="v">${a}</div><div>${l}</div><div class="v">${c}</div>`;
- return `<div class="st">${row(p0+'%','החזקת כדור',(100-p0)+'%')}<div></div><div class="bar"><i style="width:${p0}%"></i></div><div></div>${row(s.sh[0],'בעיטות',s.sh[1])}${row(s.ot[0],'למסגרת',s.ot[1])}${row(s.fo[0],'עבירות',s.fo[1])}</div>`;
+ return `<div class="st">${row(p0+'%','החזקת כדור',(100-p0)+'%')}<div></div><div class="bar"><i style="width:${p0}%"></i></div><div></div>${row(s.sh[0],'בעיטות',s.sh[1])}${row(s.ot[0],'למסגרת',s.ot[1])}${row(s.fo[0],'עבירות',s.fo[1])}${row(s.yc[0],'🟨 צהובים',s.yc[1])}${row(s.rc[0],'🟥 אדומים',s.rc[1])}</div>`;
 }
 function scoreHtml(){const k=G.k,t=G.tm;return `<div class="big">${crest(G.ids[0],58)}<span>${G.score[0]}</span><span style="opacity:.5">-</span><span>${G.score[1]}</span>${crest(G.ids[1],58)}</div>`}
 function showOv(h){const o=$('#ov');o.innerHTML=`<div class="card">${h}</div>`;o.style.display='grid'}
