@@ -938,12 +938,15 @@ function keyInput(){
 }
 
 /* ---------- crests ---------- */
-const logoImg={},cURL={};
+const logoImg={},siteImg={},cURL={};
+const SITE=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
 const OLDIDS=['mta','hbs','mhfc','bei','hta','hhfc','net','sak','hj','ash','hpt','ks','rei','tib'];
 function migrateLogos(){try{OLDIDS.forEach((id,i)=>{const v=localStorage.getItem('lg-logo-'+i);if(v!=null){if(!localStorage.getItem('lg-logo-'+id))localStorage.setItem('lg-logo-'+id,v);localStorage.removeItem('lg-logo-'+i)}})}catch(e){}}
-function loadLogos(){migrateLogos();TEAMS.forEach((t,i)=>{let d=null;try{d=localStorage.getItem('lg-logo-'+t.id)}catch(e){}if(d){const im=new Image();im.onload=()=>{delete cURL[i];renderMenu()};im.src=d;logoImg[i]=im}else delete logoImg[i];delete cURL[i]})}
+function loadLogos(){migrateLogos();
+ if(SITE)TEAMS.forEach((t,i)=>{if(siteImg[i]!==undefined)return;siteImg[i]=null;const im=new Image();im.onload=()=>{siteImg[i]=im;delete cURL[i];renderMenu()};im.src='logos/'+t.id+'.png'});
+TEAMS.forEach((t,i)=>{let d=null;try{d=localStorage.getItem('lg-logo-'+t.id)}catch(e){}if(d){const im=new Image();im.onload=()=>{delete cURL[i];renderMenu()};im.src=d;logoImg[i]=im}else delete logoImg[i];delete cURL[i]})}
 function crestCv(i,s){
- const t=TEAMS[i],c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),im=logoImg[i];
+ const t=TEAMS[i],c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),im=logoImg[i]||siteImg[i];
  if(im&&im.complete&&im.naturalWidth){const r=Math.min(s/im.naturalWidth,s/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;x.drawImage(im,(s-w)/2,(s-h)/2,w,h);return c}
  x.scale(s/100,s/100);
  const shield=()=>{x.beginPath();x.moveTo(50,5);x.quadraticCurveTo(70,13,91,12);x.lineTo(90,50);x.quadraticCurveTo(86,80,50,96);x.quadraticCurveTo(14,80,10,50);x.lineTo(9,12);x.quadraticCurveTo(30,13,50,5);x.closePath()};
