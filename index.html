@@ -136,7 +136,7 @@ h3{margin:22px 0 8px;font-size:17px}
   <b>הגבהה</b><span>כדור גבוה / הרמה לרחבה · בהגנה: חבר לקבוצה לוחץ</span>
   <b>ספרינט</b><span>החזק לריצה מהירה</span>
  </div>
- <p class="note">מקלדת: חיצים/WASD, X מסירה, C בעיטה, V הגבהה, Shift ספרינט, Esc השהיה. הסמלים המובנים הם תגים בצבעי הקבוצות, לא הסמלים הרשמיים. אפשר להעלות תמונת סמל לכל קבוצה; היא נשמרת רק במכשיר הזה. צבעי התלבושות והדירוגים משוערים.</p>
+ <p class="note">מקלדת: חיצים/WASD, X מסירה, C בעיטה, V הגבהה, Shift ספרינט, Esc השהיה. הסמלים המובנים הם תגים בצבעי הקבוצות, לא הסמלים הרשמיים. אפשר להעלות תמונת סמל לכל קבוצה; היא נשמרת רק במכשיר הזה. הקבוצות לפי עונת 2026/27. הדירוגים מבוססים על הטבלה אחרי 14 מחזורים ועל הערכה, וצבעי התלבושות משוערים.</p>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -150,20 +150,20 @@ const nv=(x,y)=>{const d=hyp(x,y)||1;return{x:x/d,y:y/d}};
 const lerpA=(a,b,t)=>{const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*t};
 
 const TEAMS=[
- {n:'מכבי תל אביב',s:'מכבי ת״א',i:'מת',sh:'#ffd200',sd:'#1b3d93',nm:'#1b3d93',r:82},
- {n:'הפועל באר שבע',s:'הפועל ב״ש',i:'בש',sh:'#d7141f',sd:'#d7141f',nm:'#ffffff',r:80},
- {n:'מכבי חיפה',s:'מכבי חיפה',i:'מח',sh:'#0b7d3e',sd:'#0b7d3e',nm:'#ffffff',r:80},
- {n:'בית״ר ירושלים',s:'בית״ר',i:'בי',sh:'#ffd200',sd:'#111111',nm:'#111111',r:79},
- {n:'הפועל תל אביב',s:'הפועל ת״א',i:'הת',sh:'#e3161f',sd:'#ffffff',nm:'#ffffff',r:76},
- {n:'הפועל חיפה',s:'הפועל חיפה',i:'הח',sh:'#c8102e',sd:'#c8102e',nm:'#ffffff',r:74},
- {n:'מכבי נתניה',s:'נתניה',i:'מנ',sh:'#ffcf1f',sd:'#111111',nm:'#111111',r:73},
- {n:'בני סכנין',s:'סכנין',i:'בס',sh:'#c4122f',sd:'#ffffff',nm:'#ffffff',r:72},
- {n:'הפועל ירושלים',s:'הפועל י-ם',i:'הי',sh:'#d0161f',sd:'#111111',nm:'#ffffff',r:72},
- {n:'מ.ס. אשדוד',s:'אשדוד',i:'אש',sh:'#e2231a',sd:'#ffd200',nm:'#ffd200',r:71},
- {n:'הפועל פתח תקווה',s:'הפועל פ״ת',i:'פת',sh:'#1b4ea2',sd:'#1b4ea2',nm:'#ffffff',r:71},
- {n:'עירוני קריית שמונה',s:'ק. שמונה',i:'קש',sh:'#1259b3',sd:'#ffffff',nm:'#ffffff',r:70},
- {n:'מכבי בני ריינה',s:'ריינה',i:'רי',sh:'#2aa0dc',sd:'#ffffff',nm:'#0b2a4a',r:69},
- {n:'עירוני טבריה',s:'טבריה',i:'טב',sh:'#0f3f7a',sd:'#6fc3f0',nm:'#ffffff',r:68}
+ {id:'mta',n:'מכבי תל אביב',s:'מכבי ת״א',i:'מת',sh:'#ffd200',sd:'#1b3d93',nm:'#1b3d93',r:84},
+ {id:'hta',n:'הפועל תל אביב',s:'הפועל ת״א',i:'הת',sh:'#e3161f',sd:'#ffffff',nm:'#ffffff',r:81},
+ {id:'hbs',n:'הפועל באר שבע',s:'הפועל ב״ש',i:'בש',sh:'#d7141f',sd:'#d7141f',nm:'#ffffff',r:81},
+ {id:'mhfc',n:'מכבי חיפה',s:'מכבי חיפה',i:'מח',sh:'#0b7d3e',sd:'#0b7d3e',nm:'#ffffff',r:79},
+ {id:'bei',n:'בית״ר ירושלים',s:'בית״ר',i:'בי',sh:'#ffd200',sd:'#111111',nm:'#111111',r:79},
+ {id:'hhfc',n:'הפועל חיפה',s:'הפועל חיפה',i:'הח',sh:'#c8102e',sd:'#c8102e',nm:'#ffffff',r:74},
+ {id:'net',n:'מכבי נתניה',s:'נתניה',i:'מנ',sh:'#ffcf1f',sd:'#111111',nm:'#111111',r:74},
+ {id:'hj',n:'הפועל ירושלים',s:'הפועל י-ם',i:'הי',sh:'#d0161f',sd:'#111111',nm:'#ffffff',r:72},
+ {id:'sak',n:'בני סכנין',s:'סכנין',i:'בס',sh:'#c4122f',sd:'#ffffff',nm:'#ffffff',r:72},
+ {id:'hpt',n:'הפועל פתח תקווה',s:'הפועל פ״ת',i:'הפ',sh:'#1b4ea2',sd:'#1b4ea2',nm:'#ffffff',r:72},
+ {id:'mpt',n:'מכבי פתח תקווה',s:'מכבי פ״ת',i:'מפ',sh:'#2f7fd6',sd:'#ffffff',nm:'#ffffff',r:71},
+ {id:'ks',n:'עירוני קריית שמונה',s:'ק. שמונה',i:'קש',sh:'#1259b3',sd:'#ffffff',nm:'#ffffff',r:70},
+ {id:'tib',n:'עירוני טבריה',s:'טבריה',i:'טב',sh:'#0f3f7a',sd:'#6fc3f0',nm:'#ffffff',r:69},
+ {id:'hrg',n:'הפועל רמת גן גבעתיים',s:'הפועל ר״ג',i:'רג',sh:'#d3121c',sd:'#111111',nm:'#ffffff',r:68}
 ];
 const FORM=[['GK',0,.5],['DF',.2,.12],['DF',.17,.37],['DF',.17,.63],['DF',.2,.88],['MF',.36,.28],['MF',.31,.5],['MF',.36,.72],['FW',.56,.18],['FW',.6,.5],['FW',.56,.82]];
 const NUMS=[1,2,5,4,3,8,6,10,7,9,11];
@@ -939,7 +939,9 @@ function keyInput(){
 
 /* ---------- crests ---------- */
 const logoImg={},cURL={};
-function loadLogos(){TEAMS.forEach((t,i)=>{let d=null;try{d=localStorage.getItem('lg-logo-'+i)}catch(e){}if(d){const im=new Image();im.onload=()=>{delete cURL[i];renderMenu()};im.src=d;logoImg[i]=im}else delete logoImg[i];delete cURL[i]})}
+const OLDIDS=['mta','hbs','mhfc','bei','hta','hhfc','net','sak','hj','ash','hpt','ks','rei','tib'];
+function migrateLogos(){try{OLDIDS.forEach((id,i)=>{const v=localStorage.getItem('lg-logo-'+i);if(v!=null){if(!localStorage.getItem('lg-logo-'+id))localStorage.setItem('lg-logo-'+id,v);localStorage.removeItem('lg-logo-'+i)}})}catch(e){}}
+function loadLogos(){migrateLogos();TEAMS.forEach((t,i)=>{let d=null;try{d=localStorage.getItem('lg-logo-'+t.id)}catch(e){}if(d){const im=new Image();im.onload=()=>{delete cURL[i];renderMenu()};im.src=d;logoImg[i]=im}else delete logoImg[i];delete cURL[i]})}
 function crestCv(i,s){
  const t=TEAMS[i],c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),im=logoImg[i];
  if(im&&im.complete&&im.naturalWidth){const r=Math.min(s/im.naturalWidth,s/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;x.drawImage(im,(s-w)/2,(s-h)/2,w,h);return c}
@@ -974,11 +976,11 @@ $('#teams').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if
  if(sel[1-slot]===i)sel[1-slot]=sel[slot];sel[slot]=i;if(slot===0)slot=1;renderMenu()});
 $('#slot').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;slot=+b.dataset.v;renderMenu()});
 $('#up').addEventListener('click',()=>$('#lf').click());
-$('#rm').addEventListener('click',()=>{try{localStorage.removeItem('lg-logo-'+sel[slot])}catch(e){}loadLogos();renderMenu()});
+$('#rm').addEventListener('click',()=>{try{localStorage.removeItem('lg-logo-'+TEAMS[sel[slot]].id)}catch(e){}loadLogos();renderMenu()});
 $('#lf').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=sel[slot],im=new Image(),u=URL.createObjectURL(f);
  im.onload=()=>{const c=document.createElement('canvas'),n=192;c.width=c.height=n;const r=Math.min(n/im.naturalWidth,n/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;
   c.getContext('2d').drawImage(im,(n-w)/2,(n-h)/2,w,h);URL.revokeObjectURL(u);const d=c.toDataURL('image/png');
-  try{localStorage.setItem('lg-logo-'+i,d)}catch(err){toast('לא ניתן לשמור את הסמל במכשיר')}
+  try{localStorage.setItem('lg-logo-'+TEAMS[i].id,d)}catch(err){toast('לא ניתן לשמור את הסמל במכשיר')}
   const li=new Image();li.src=d;logoImg[i]=li;li.onload=()=>{delete cURL[i];renderMenu()}};
  im.onerror=()=>URL.revokeObjectURL(u);im.src=u});
 $('#sd0').addEventListener('click',()=>{slot=0;renderMenu()});$('#sd1').addEventListener('click',()=>{slot=1;renderMenu()});
